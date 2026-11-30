@@ -33,6 +33,12 @@ const AuthenticationsController = {
                 error: "Some or all parameters are missing"
             })
         }
+        const passwordMatches = await Utilities.letMeIn(Password, user.PasswordHash)
+        if (!passwordMatches) {
+            return res.status(401).send({
+                error: "Some or all parameters are missing"
+            })
+        }
         //otsi saladus
         const secret = process.env.JWT_SECRET
         if (!secret) {
