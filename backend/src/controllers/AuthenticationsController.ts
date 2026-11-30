@@ -67,10 +67,24 @@ const AuthenticationsController = {
             user: {
                 id: user.id,
                 UserName: user.UserName,
-                EmailAddress: user.EmailAddress
+                EmailAddress: user.EmailAddress,
+                IsAdmin: user.IsAdmin
             }
         })
-    }
+    },
+    async refreshToken (req: express.Request, res: express.Response) {
+        const user = await db.users.findByPk(res.locals.userId)
+
+        if (!user) {
+            return res.status(401).send({error: "User who this session belonged to, no longer exists"})
+        }
+        return res.status(200).send({
+            id: user.id,
+            UserName: user.UserName,
+            EmailAddress: user.EmailAddress,
+            IsAdmin: user.IsAdmin
+        })
+    },
 }
 
 export default AuthenticationsController
