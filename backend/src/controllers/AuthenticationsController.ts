@@ -25,7 +25,7 @@ const AuthenticationsController = {
         } 
         const user = await db.users.findOne({
             where : {
-                emailAddress: EmailAddress
+                EmailAddress: EmailAddress
             }
         })
         if (!user) {
@@ -61,8 +61,7 @@ const AuthenticationsController = {
             user: {
                 id: user.id,
                 UserName: user.UserName,
-                EmailAddress: user.EmailAddress,
-                UserStatus: user.UserStatus
+                EmailAddress: user.EmailAddress
             }
         })
     }
