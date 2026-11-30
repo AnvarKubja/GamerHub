@@ -16,11 +16,19 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+app.use(cookieParser());
 
 //check jwt
 if (!process.env.JWT_SECRET || !frontendURL) {
     throw new Error ("Configure me, i am missing my secret and front end address.")
 }
+app.use((req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        return next()
+    }
+    const origin = req.get("Origin")
+    next();
+})
 
 app.listen(port, async() => {
     if (process.env.sync === "true") {
