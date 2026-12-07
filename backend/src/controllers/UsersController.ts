@@ -46,7 +46,45 @@ const UsersController = {
             comm_style: req.body.comm_style
         })
         return res.location(`${Utilities.getBaseURL(req)}/users/${result.id}`).sendStatus(201)
+    },
+    // kõikide kasutajate mõningase info meetod
+    async getall(req: express.Request, res: express.Response) {
+        //kas userid on puudu
+        if (!res.locals.userId) {
+            console.log("no id")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        //kas user on leitav
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        //kui on admin
+        if(handler?.IsAdmin === true){
+            const users = await db.users.findAll();
+            return res.status(200).send(
+                users.map(
+                    ({id, UserName, IsAdmin, EmailAddress}) => 
+                        {return {id, UserName, IsAdmin, EmailAddress}}
+                )
+            )
+            console.log("is admin")
+        }
+        else //kui on tavakasutaja
+        {
+            console.log("is account")
+            const users = [handler]
+            return res.status(200).send(
+                users.map(
+                    ({id, UserName, IsAdmin, EmailAddress}) => 
+                        {return {id, UserName, IsAdmin, EmailAddress}}
+                ))
+        }
+        
     }
+
+
 }
 
 export default UsersController
