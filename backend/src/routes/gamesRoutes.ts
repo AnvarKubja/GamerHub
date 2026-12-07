@@ -6,8 +6,8 @@ import jwtAuth from "../controllers/middleware/jwtAuth.ts";
 const router = express.Router();
 
 router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, GamesController.create)
-router.get("/", (req, res, next) => {next()}, checkRequestBody, GamesController.getall)
-router.get("/:id", (req, res, next) => {next()}, checkRequestBody, GamesController.getById)
+router.get("/", (req, res, next) => {next()}, GamesController.getall)
+router.get("/:id", (req, res, next) => {next()}, GamesController.getById)
 //modifybyid
 //deletebyid
 
