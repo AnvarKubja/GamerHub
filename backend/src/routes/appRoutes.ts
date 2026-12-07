@@ -1,5 +1,6 @@
 import type express from "express"
 import authRoutes from "./authRoutes.ts"
+import usersRoutes from "./usersRoutes.ts"
 
 export default (app: express.Application): void => {
     app.use(
@@ -7,5 +8,8 @@ export default (app: express.Application): void => {
     )
     //autoriseerimise routid asuvad siin
     app.use("/authentication", (req, res, next) => {next();}, authRoutes)
+
+     //users routes
+     app.use("/users", (req, res, next) => {next()}, usersRoutes)
     
 }
