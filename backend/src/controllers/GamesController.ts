@@ -2,6 +2,7 @@ import * as express from "express"
 import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
+import { Game } from "../models/Game.ts"
 
 const GamesController = {
     async create(req: express.Request, res: express.Response){
@@ -48,6 +49,23 @@ const GamesController = {
                 {return{game_id, name}}
             )
         )
+    },
+
+    async getById(req: express.Request, res: express.Response){
+        const game = await GamesController.getGame(req, res)
+        if (!game){
+            return
+        }
+        return res.status(200).send(game)
+    },
+    async getGame(req: express.Request, res: express.Response){
+        let gameID: string = req.params.id as string
+        const game = await db.games.findByPk(gameID)
+        if (!game){
+            res.status(404).send({error:`Movie with this ID is not found. ${gameID}`})
+            return null
+        }
+        return game
     }
 }
 
