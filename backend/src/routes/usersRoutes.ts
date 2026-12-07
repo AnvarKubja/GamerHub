@@ -9,6 +9,7 @@ router.post("/",checkRequestBody,UsersController.create)
 router.get("/",jwtAuth, UsersController.getall)
 router.get("/:id",jwtAuth, UsersController.getById)
 router.put("/:id",jwtAuth, UsersController.modifyById)
+
 //update
 //delete
 
