@@ -6,7 +6,16 @@ import {User} from "../models/User.ts"
 
 const UsersController = {
     async create(req: express.Request, res: express.Response) {
-        const requiredFields = ['UserName', 'EmailAddress', 'Password', 'PasswordConfirmation']
+        const requiredFields = [
+            'UserName',
+            'EmailAddress',
+            'Password',
+            'PasswordConfirmation',
+            'language',
+            'region',
+            'playTime',
+            'comm_style'
+        ]
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400)
@@ -24,16 +33,18 @@ const UsersController = {
                 error:"Passwords do not match, check yourself before you wreck yourself."
             })            
         }
-        const passwordHASH = await Utilities.gimmePassword(req.body.Password)
+        const passwordHASH = await Utilities.giveMePassword(req.body.Password)
 
         const result = await db.users.create({
             id: uuidv7(),
             UserName: req.body.UserName,
             EmailAddress: req.body.EmailAddress,
-            UserStatus: "unverified",
-            PasswordHASH: passwordHASH
+            PasswordHash: passwordHASH,
+            language: req.body.language,
+            region: req.body.region,
+            playTime: req.body.playTime,
+            comm_style: req.body.comm_style
         })
-
         return res.location(`${Utilities.getBaseURL(req)}/users/${result.id}`).sendStatus(201)
     }
 }
