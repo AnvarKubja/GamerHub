@@ -1,6 +1,7 @@
 import type express from "express"
 import authRoutes from "./authRoutes.ts"
 import usersRoutes from "./usersRoutes.ts"
+import gamesRoutes from "./gamesRoutes.ts"
 
 export default (app: express.Application): void => {
     app.use(
@@ -11,5 +12,8 @@ export default (app: express.Application): void => {
 
      //users routes
      app.use("/users", (req, res, next) => {next()}, usersRoutes)
+
+     //games routes
+     app.use("/games", (req, res, next) => {next()}, gamesRoutes)
     
 }
