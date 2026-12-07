@@ -58,6 +58,32 @@ const GamesController = {
         }
         return res.status(200).send(game)
     },
+    async ModifyById(req: express.Request, res:express.Response){
+        // if(!res.locals.userId){
+        //     return res.status(403).send({error: "Access denied"})
+        // }
+        // const handler = await db.users.findByPk(res.locals.userId)
+        // if (handler?.UserStatus !== "Admind") {
+        //     return res.status(403).send({error: "Access denied, missing credentials"})
+        // }
+
+        const requiredFields = ["name"]
+        const missingFields = requiredFields.filter(field => !req.body[field])
+
+        if (missingFields.length > 0) {
+            return res.status(400).send({error: "Missing parameters, please review data", missing: missingFields})
+        }
+
+        const gameToBeModified = await GamesController.getGame(req, res)
+        if (!gameToBeModified){
+            return res.status(404).send({error: `Movie with this ID is not found. ${req.params.id}`})
+        }
+
+        const modifiedMovie = {
+            name: req.body.name || gameToBeModified.name
+        }
+    },
+
     async getGame(req: express.Request, res: express.Response){
         let gameID: string = req.params.id as string
         const game = await db.games.findByPk(gameID)
