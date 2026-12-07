@@ -17,7 +17,7 @@ const UsersController = {
         ]
 
         const missingFields = requiredFields.filter(
-            field => !req.body[field]
+            field => !req.body?.[field]
         )
 
         if (missingFields.length > 0) {
@@ -29,7 +29,7 @@ const UsersController = {
 
         if (req.body.Password !== req.body.PasswordConfirmation) {
             return res.status(400).send({
-                error: "Passwords do not match, check yourself before you wreck yourself."
+                error: "Passwords do not match."
             })
         }
 
@@ -119,7 +119,6 @@ const UsersController = {
             })
         }
 
-        // Kasutaja leidmine
         const user = await UsersController.getUser(req, res)
 
         if (!user) {
@@ -140,6 +139,98 @@ const UsersController = {
             comm_style: user.comm_style,
             createdAt: user.createdAt,
             modifiedAt: user.modifiedAt
+        })
+    },
+
+    // Kasutaja andmete muutmine ID järgi
+    async modifyById(req: express.Request, res: express.Response) {
+
+        // Kontrollime, kas ID on olemas
+        if (!req.params.id) {
+            return res.status(400).send({
+                error: "No id provided."
+            })
+        }
+
+        // Kas kasutaja muudab enda kontot
+        if (!res.locals.userId ||
+            req.params.id !== res.locals.userId) {
+            return res.status(403).send({
+                error: "Access Denied"
+            })
+        }
+
+        // Kontrollime, kas andmed on saadetud
+        if (!req.body ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body) ||
+            Object.keys(req.body).length === 0) {
+            return res.status(400).send({
+                error: "No data supplied, user data left unchanged."
+            })
+        }
+
+        // Leiame kasutaja
+        const userToBeModified = await UsersController.getUser(req, res)
+
+        if (!userToBeModified) {
+            return
+        }
+
+        // Muudetavad kasutaja andmed
+        const modifiedUser = {
+            UserName: req.body.UserName || userToBeModified.UserName,
+            PasswordHash: userToBeModified.PasswordHash,
+            EmailAddress: req.body.EmailAddress || userToBeModified.EmailAddress,
+            language: req.body.language || userToBeModified.language,
+            region: req.body.region || userToBeModified.region,
+            playTime: req.body.playTime || userToBeModified.playTime,
+            comm_style: req.body.comm_style || userToBeModified.comm_style,
+            avatarUrl: req.body.avatarUrl !== undefined
+                ? req.body.avatarUrl
+                : userToBeModified.avatarUrl,
+            bio: req.body.bio !== undefined
+                ? req.body.bio
+                : userToBeModified.bio,
+            modifiedAt: new Date()
+        }
+
+        // Kui kasutaja soovib parooli muuta
+        if (req.body.Password !== undefined ||
+            req.body.PasswordConfirmation !== undefined) {
+
+            if (typeof req.body.Password !== "string" ||
+                !req.body.Password ||
+                req.body.Password !== req.body.PasswordConfirmation) {
+                return res.status(400).send({
+                    error: "Passwords do not match or are invalid."
+                })
+            }
+
+            const newHASH = await Utilities.giveMePassword(
+                req.body.Password
+            )
+
+            modifiedUser.PasswordHash = newHASH
+        }
+
+        // Salvestame muudatused andmebaasi
+        await userToBeModified.update(modifiedUser)
+
+        // Tagastame muudetud andmed ilma parooli räsita
+        return res.status(200).send({
+            id: userToBeModified.id,
+            UserName: userToBeModified.UserName,
+            EmailAddress: userToBeModified.EmailAddress,
+            IsAdmin: userToBeModified.IsAdmin,
+            avatarUrl: userToBeModified.avatarUrl,
+            bio: userToBeModified.bio,
+            language: userToBeModified.language,
+            region: userToBeModified.region,
+            playTime: userToBeModified.playTime,
+            comm_style: userToBeModified.comm_style,
+            createdAt: userToBeModified.createdAt,
+            modifiedAt: userToBeModified.modifiedAt
         })
     },
 
