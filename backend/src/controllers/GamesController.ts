@@ -38,6 +38,16 @@ const GamesController = {
             .location(`${Utilities.getBaseURL(req)}/games/${createdGame.game_id}`)
             .status(201)
             .send(createdGame);
+    },
+
+    async getall(req: express.Request, res: express.Response){
+        const games = await db.games.findAll();
+        return res.status(200).send(
+            games.map(
+                ({game_id, name}) =>
+                {return{game_id, name}}
+            )
+        )
     }
 }
 
