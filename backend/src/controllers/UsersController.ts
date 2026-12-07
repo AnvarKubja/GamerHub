@@ -4,6 +4,8 @@ import Utilities from "./Utilities.ts"
 import { v7 as uuidv7 } from "uuid"
 
 const UsersController = {
+
+    // Kasutaja loomine
     async create(req: express.Request, res: express.Response) {
         const requiredFields = [
             'UserName',
@@ -17,7 +19,7 @@ const UsersController = {
         ]
 
         const missingFields = requiredFields.filter(
-            field => !req.body[field]
+            field => !req.body?.[field]
         )
 
         if (missingFields.length > 0) {
@@ -29,7 +31,7 @@ const UsersController = {
 
         if (req.body.Password !== req.body.PasswordConfirmation) {
             return res.status(400).send({
-                error: "Passwords do not match, check yourself before you wreck yourself."
+                error: "Passwords do not match."
             })
         }
 
@@ -53,17 +55,15 @@ const UsersController = {
             .sendStatus(201)
     },
 
-    // Kõikide kasutajate mõningase info meetod
+    // Kõikide kasutajate kuvamine
     async getall(req: express.Request, res: express.Response) {
 
-        // Kas kasutaja ID on puudu
         if (!res.locals.userId) {
             return res.status(403).send({
                 error: "Access Denied"
             })
         }
 
-        // Kas päringu tegija on leitav
         const handler = await db.users.findByPk(res.locals.userId)
 
         if (!handler) {
@@ -72,7 +72,7 @@ const UsersController = {
             })
         }
 
-        // Kui on admin
+        // Admin näeb kõiki kasutajaid
         if (handler.IsAdmin === true) {
             const users = await db.users.findAll()
 
@@ -83,7 +83,7 @@ const UsersController = {
             )
         }
 
-        // Kui on tavakasutaja
+        // Tavakasutaja näeb ainult enda andmeid
         const users = [handler]
 
         return res.status(200).send(
@@ -102,7 +102,6 @@ const UsersController = {
             })
         }
 
-        // Päringu tegija
         const handler = await db.users.findByPk(res.locals.userId)
 
         if (!handler) {
@@ -119,14 +118,12 @@ const UsersController = {
             })
         }
 
-        // Kasutaja leidmine
         const user = await UsersController.getUser(req, res)
 
         if (!user) {
             return
         }
 
-        // Tagastame kasutaja andmed ilma parooli räsita
         return res.status(200).send({
             id: user.id,
             UserName: user.UserName,
@@ -141,6 +138,133 @@ const UsersController = {
             createdAt: user.createdAt,
             modifiedAt: user.modifiedAt
         })
+    },
+
+    // Kasutaja andmete muutmine
+    async modifyById(req: express.Request, res: express.Response) {
+
+        if (!req.params.id) {
+            return res.status(400).send({
+                error: "No id provided."
+            })
+        }
+
+        // Kasutaja saab muuta ainult enda kontot
+        if (!res.locals.userId ||
+            req.params.id !== res.locals.userId) {
+            return res.status(403).send({
+                error: "Access Denied"
+            })
+        }
+
+        if (!req.body ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body) ||
+            Object.keys(req.body).length === 0) {
+            return res.status(400).send({
+                error: "No data supplied, user data left unchanged."
+            })
+        }
+
+        const userToBeModified =
+            await UsersController.getUser(req, res)
+
+        if (!userToBeModified) {
+            return
+        }
+
+        // Kui uut väärtust ei saadeta, jääb vana alles
+        const modifiedUser = {
+            UserName: req.body.UserName || userToBeModified.UserName,
+            PasswordHash: userToBeModified.PasswordHash,
+            EmailAddress: req.body.EmailAddress || userToBeModified.EmailAddress,
+            language: req.body.language || userToBeModified.language,
+            region: req.body.region || userToBeModified.region,
+            playTime: req.body.playTime || userToBeModified.playTime,
+            comm_style: req.body.comm_style || userToBeModified.comm_style,
+            avatarUrl: req.body.avatarUrl !== undefined
+                ? req.body.avatarUrl
+                : userToBeModified.avatarUrl,
+            bio: req.body.bio !== undefined
+                ? req.body.bio
+                : userToBeModified.bio,
+            modifiedAt: new Date()
+        }
+
+        // Kui kasutaja soovib parooli muuta
+        if (req.body.Password !== undefined ||
+            req.body.PasswordConfirmation !== undefined) {
+
+            if (typeof req.body.Password !== "string" ||
+                !req.body.Password ||
+                req.body.Password !== req.body.PasswordConfirmation) {
+                return res.status(400).send({
+                    error: "Passwords do not match or are invalid."
+                })
+            }
+
+            const newHASH = await Utilities.giveMePassword(
+                req.body.Password
+            )
+
+            modifiedUser.PasswordHash = newHASH
+        }
+
+        // Salvestame muudatused andmebaasi
+        await userToBeModified.update(modifiedUser)
+
+        // Tagastame andmed ilma parooli räsita
+        return res.status(200).send({
+            id: userToBeModified.id,
+            UserName: userToBeModified.UserName,
+            EmailAddress: userToBeModified.EmailAddress,
+            IsAdmin: userToBeModified.IsAdmin,
+            avatarUrl: userToBeModified.avatarUrl,
+            bio: userToBeModified.bio,
+            language: userToBeModified.language,
+            region: userToBeModified.region,
+            playTime: userToBeModified.playTime,
+            comm_style: userToBeModified.comm_style,
+            createdAt: userToBeModified.createdAt,
+            modifiedAt: userToBeModified.modifiedAt
+        })
+    },
+
+    // Kasutaja kustutamine
+    async deleteById(req: express.Request, res: express.Response) {
+
+        if (!res.locals.userId) {
+            return res.status(403).send({
+                error: "Access Denied"
+            })
+        }
+
+        const handler = await db.users.findByPk(res.locals.userId)
+
+        // Ainult administraator saab kasutajaid kustutada
+        if (handler?.IsAdmin !== true) {
+            return res.status(403).send({
+                error: "Access Denied, Credentials insufficient"
+            })
+        }
+
+        const userToBeDeleted =
+            await UsersController.getUser(req, res)
+
+        if (!userToBeDeleted) {
+            return
+        }
+
+        // Administraatorit ei saa kustutada
+        if (userToBeDeleted.IsAdmin === true) {
+            return res.status(403).send({
+                error: "Cannot delete an admin"
+            })
+        }
+
+        await userToBeDeleted.destroy()
+
+        return res.sendStatus(204)
     },
 
     // Kasutaja otsimine andmebaasist
