@@ -7,13 +7,15 @@ import { Game } from "../models/Game.ts"
 const GamesController = {
     async create(req: express.Request, res: express.Response){
         //must be admin
-        // if(!res.locals.userId){
-        //     return res.status(403).send({error: "Access denied"})
-        // }
-        // const handler = await db.users.findByPk(res.locals.userId)
-        // if (handler?.UserStatus !== "Admind") {
-        //     return res.status(403).send({error: "Access denied, missing credentials"})
-        // }
+         if(!res.locals.userId){
+             return res.status(403).send({error: "Access denied"})
+         }
+         const handler = await db.users.findByPk(res.locals.userId)
+         if (!handler?.IsAdmin) {
+            return res.status(403).send({
+                error: "Access denied, missing credentials"
+            })
+        }
 
         //check content
         const requiredFields = ["name"]
@@ -29,6 +31,7 @@ const GamesController = {
         const newGame = {
             game_id: uuidv7(),
             name: req.body.name,
+            imageUrl: req.body.imageUrl || null,
             createdAt: new Date(),
             updatedAt: new Date()
         }
@@ -41,12 +44,12 @@ const GamesController = {
             .send(createdGame);
     },
 
-    async getall(req: express.Request, res: express.Response){
+    async getAll(req: express.Request, res: express.Response){
         const games = await db.games.findAll();
         return res.status(200).send(
             games.map(
-                ({game_id, name}) =>
-                {return{game_id, name}}
+                ({game_id, name, imageUrl}) =>
+                {return{game_id, name, imageUrl}}
             )
         )
     },
@@ -58,14 +61,16 @@ const GamesController = {
         }
         return res.status(200).send(game)
     },
-    async ModifyById(req: express.Request, res:express.Response){
-        // if(!res.locals.userId){
-        //     return res.status(403).send({error: "Access denied"})
-        // }
-        // const handler = await db.users.findByPk(res.locals.userId)
-        // if (handler?.UserStatus !== "Admind") {
-        //     return res.status(403).send({error: "Access denied, missing credentials"})
-        // }
+    async modifyById(req: express.Request, res:express.Response){
+         if(!res.locals.userId){
+             return res.status(403).send({error: "Access denied"})
+         }
+         const handler = await db.users.findByPk(res.locals.userId)
+         if (!handler?.IsAdmin) {
+            return res.status(403).send({
+                error: "Access denied, missing credentials"
+            })
+         }
 
         const requiredFields = ["name"]
         const missingFields = requiredFields.filter(field => !req.body[field])
@@ -76,17 +81,20 @@ const GamesController = {
 
         const gameToBeModified = await GamesController.getGame(req, res)
         if (!gameToBeModified){
-            return res.status(404).send({error: `Movie with this ID is not found. ${req.params.id}`})
+            return
         }
 
         const modifiedGame = {
-            name: req.body.name || gameToBeModified.name
+            name: req.body.name || gameToBeModified.name,
+            imageUrl: req.body.imageUrl !== undefined
+            ? req.body.imageUrl
+            : gameToBeModified.imageUrl
         }
 
         await db.games.update(modifiedGame, {where: {game_id: req.params.id}})
 
-        return res.location(`${Utilities.getBaseURL(req)}/games/${gameToBeModified}`)
-        .status(201)
+        return res.location(`${Utilities.getBaseURL(req)}/games/${gameToBeModified.game_id}`)
+        .status(200)
         .send(modifiedGame)
         
     },
@@ -95,7 +103,7 @@ const GamesController = {
         let gameID: string = req.params.id as string
         const game = await db.games.findByPk(gameID)
         if (!game){
-            res.status(404).send({error:`Movie with this ID is not found. ${gameID}`})
+            res.status(404).send({error:`Game with this ID is not found. ${gameID}`})
             return null
         }
         return game
@@ -108,7 +116,7 @@ const GamesController = {
     
         const handler = await db.users.findByPk(res.locals.userId)
     
-        if (handler?.UserName !== "admin") {
+        if (!handler?.IsAdmin) {
             return res.status(403).send({
                 error: "Access denied, missing credentials"
             })

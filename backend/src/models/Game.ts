@@ -9,10 +9,13 @@ export class Game extends Model<InferAttributes<Game>, InferCreationAttributes<G
 
     // can have
     declare game_id: CreationOptional<string>;
-
+    declare imageUrl: CreationOptional<string | null>;
     // db has
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
+
+
+
 }
 
 export default function initGameModel(sequelize: Sequelize) {
@@ -28,8 +31,14 @@ export default function initGameModel(sequelize: Sequelize) {
                 allowNull: false
             },
             createdAt: DataTypes.DATE,
-            updatedAt: DataTypes.DATE
+            updatedAt: DataTypes.DATE,
+            imageUrl: {
+                type: DataTypes.STRING(2048),
+                allowNull: true,
+                defaultValue: null
+            }
         },
+        
         {
             sequelize,
             modelName: "Game",
