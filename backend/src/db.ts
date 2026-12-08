@@ -39,8 +39,8 @@ const db = {
     games: _Game
 }
 
-const sync = async(): Promise<void> => {
-    await sequelize.sync({alter:true})
+const sync = async (): Promise<void> => {
+    await sequelize.sync({ alter: true })
     console.log("Synchronization complete")
 }
 
