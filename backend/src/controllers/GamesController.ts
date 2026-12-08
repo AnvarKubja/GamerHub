@@ -79,9 +79,16 @@ const GamesController = {
             return res.status(404).send({error: `Movie with this ID is not found. ${req.params.id}`})
         }
 
-        const modifiedMovie = {
+        const modifiedGame = {
             name: req.body.name || gameToBeModified.name
         }
+
+        await db.games.update(modifiedGame, {where: {game_id: req.params.id}})
+
+        return res.location(`${Utilities.getBaseURL(req)}/games/${gameToBeModified}`)
+        .status(201)
+        .send(modifiedGame)
+        
     },
 
     async getGame(req: express.Request, res: express.Response){
