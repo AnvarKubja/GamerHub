@@ -149,6 +149,27 @@ const TeamsController = {
 
     return res.status(200).send(teams);
   },
+  async getById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+
+    // Kontrollime ID korrektsust
+    if (typeof id !== "string" || !isUuid(id)) {
+      return res.status(400).send({
+        error: "Invalid team ID",
+      });
+    }
+
+    // Otsime meeskonna andmebaasist
+    const team = await db.teams.findByPk(id);
+
+    if (!team) {
+      return res.status(404).send({
+        error: "Team not found",
+      });
+    }
+
+    return res.status(200).send(team);
+  },
 };
 
 export default TeamsController;
