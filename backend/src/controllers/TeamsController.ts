@@ -89,6 +89,38 @@ const TeamsController = {
 
     return res.status(200).send(team);
   },
+  async deleteById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+    const userId = res.locals.userId;
+
+    // Kontrollime ID korrektsust
+    if (typeof id !== "string" || !isUuid(id)) {
+      return res.status(400).send({
+        error: "Invalid team ID",
+      });
+    }
+
+    // Otsime meeskonna
+    const team = await db.teams.findByPk(id);
+
+    if (!team) {
+      return res.status(404).send({
+        error: "Team not found",
+      });
+    }
+
+    // Kontrollime, kas kasutaja on meeskonna omanik
+    if (team.owner_id !== userId) {
+      return res.status(403).send({
+        error: "You are not the team owner",
+      });
+    }
+
+    // Kustutame meeskonna andmebaasist
+    await team.destroy();
+
+    return res.status(204).send();
+  },
 };
 
 export default TeamsController;

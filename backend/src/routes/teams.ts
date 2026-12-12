@@ -7,5 +7,5 @@ const router = express.Router();
 
 router.post("/", jwtAuth, checkRequestBody, TeamsController.create);
 router.put("/:id", jwtAuth, checkRequestBody, TeamsController.modifyById);
-
+router.delete("/:id", jwtAuth, TeamsController.deleteById);
 export default router;
