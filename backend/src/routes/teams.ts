@@ -6,5 +6,6 @@ import checkRequestBody from "../controllers/middleware/checkRequestBody.ts";
 const router = express.Router();
 
 router.post("/", jwtAuth, checkRequestBody, TeamsController.create);
+router.put("/:id", jwtAuth, checkRequestBody, TeamsController.modifyById);
 
 export default router;

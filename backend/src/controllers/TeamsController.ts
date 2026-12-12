@@ -47,6 +47,48 @@ const TeamsController = {
 
     return res.status(201).send(result);
   },
+  async modifyById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+    const userId = res.locals.userId;
+    const name = req.body?.name;
+
+    // Kontrollime ID ja nime korrektsust
+    if (
+      typeof id !== "string" ||
+      !isUuid(id) ||
+      typeof name !== "string" ||
+      name.trim().length === 0 ||
+      name.trim().length > 255
+    ) {
+      return res.status(400).send({
+        error: "Invalid parameters",
+      });
+    }
+
+    // Otsime meeskonna
+    const team = await db.teams.findByPk(id);
+
+    if (!team) {
+      return res.status(404).send({
+        error: "Team not found",
+      });
+    }
+
+    // Kontrollime, kas kasutaja on meeskonna omanik
+    if (team.owner_id !== userId) {
+      return res.status(403).send({
+        error: "You are not the team owner",
+      });
+    }
+
+    // Muudame meeskonna nime
+    team.name = name.trim();
+
+    // Salvestame muudatuse andmebaasi
+    await team.save();
+
+    return res.status(200).send(team);
+  },
 };
 
 export default TeamsController;
