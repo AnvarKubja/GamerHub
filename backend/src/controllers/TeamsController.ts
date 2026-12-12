@@ -121,6 +121,34 @@ const TeamsController = {
 
     return res.status(204).send();
   },
+  async getByGameId(req: express.Request, res: express.Response) {
+    const gameId = req.params.gameId;
+
+    // Kontrollime ID korrektsust
+    if (typeof gameId !== "string" || !isUuid(gameId)) {
+      return res.status(400).send({
+        error: "Invalid game ID",
+      });
+    }
+
+    // Kontrollime, kas mäng eksisteerib
+    const game = await db.games.findByPk(gameId);
+
+    if (!game) {
+      return res.status(404).send({
+        error: "Game not found",
+      });
+    }
+
+    // Leiame kõik selle mänguga seotud meeskonnad
+    const teams = await db.teams.findAll({
+      where: {
+        game_id: gameId,
+      },
+    });
+
+    return res.status(200).send(teams);
+  },
 };
 
 export default TeamsController;
