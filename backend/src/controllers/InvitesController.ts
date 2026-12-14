@@ -71,6 +71,28 @@ const InvitesController = {
 
     return res.status(200).send(invites);
   },
+
+  async getById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+
+    //kontrollime ID korrektsust
+    if (typeof id !== "string" || !isUuid(id)) {
+      return res.status(400).send({
+        error: "Invalid invite ID",
+      });
+    }
+
+    //otsime kutse andmebaasist
+    const invite = await db.invites.findByPk(id);
+
+    if (!invite) {
+      return res.status(404).send({
+        error: "Invite not found",
+      });
+    }
+
+    return res.status(200).send(invite);
+  },
 };
 
 export default InvitesController;

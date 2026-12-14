@@ -7,5 +7,6 @@ const router = express.Router();
 
 router.post("/", jwtAuth, checkRequestBody, InvitesController.create);
 router.get("/", jwtAuth, InvitesController.getAll);
+router.get("/:id", jwtAuth, InvitesController.getById);
 
 export default router;
