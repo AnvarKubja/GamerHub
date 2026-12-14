@@ -132,6 +132,41 @@ const InvitesController = {
 
     return res.status(200).send(invite);
   },
+
+  async deleteById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+    const userId = res.locals.userId;
+
+    //kontrollime ID korrektsust
+    if (typeof id !== "string" || !isUuid(id)) {
+      return res.status(400).send({
+        error: "Invalid invite ID",
+      });
+    }
+
+    //otsime kutse
+    const invite = await db.invites.findByPk(id);
+
+    if (!invite) {
+      return res.status(404).send({
+        error: "Invite not found",
+      });
+    }
+
+    //kustutada saab ainult saatja või saaja
+    if (invite.sender_id !== userId && invite.receiver_id !== userId) {
+      return res.status(403).send({
+        error: "You cannot delete this invite",
+      });
+    }
+
+    //kustutame kutse andmebaasist
+    await invite.destroy();
+
+    return res.status(200).send({
+      message: "Invite deleted",
+    });
+  },
 };
 
 export default InvitesController;
