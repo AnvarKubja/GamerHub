@@ -1,5 +1,6 @@
 import { Sequelize, DataTypes } from "sequelize";
 import TeamModel from "./models/Team.ts";
+import InviteModel from "./models/Invite.ts";
 //modelpaths
 import UserModel, { User } from "./models/User.ts";
 import GameModel from "./models/Game.ts";
@@ -29,6 +30,7 @@ const connect = async (): Promise<void> => {
 const _User = UserModel(sequelize);
 const _Game = GameModel(sequelize);
 const _Team = TeamModel(sequelize);
+const _Invite = InviteModel(sequelize);
 
 //andmebaasi instants ja seostused
 
@@ -42,6 +44,23 @@ _Team.belongsTo(_User, {
   onDelete: "RESTRICT",
 });
 
+_Invite.belongsTo(_User, {
+  as: "sender",
+  foreignKey: "sender_id",
+  onDelete: "CASCADE",
+});
+
+_Invite.belongsTo(_User, {
+  as: "receiver",
+  foreignKey: "receiver_id",
+  onDelete: "CASCADE",
+});
+
+_Invite.belongsTo(_Team, {
+  foreignKey: "team_id",
+  onDelete: "CASCADE",
+});
+
 const db = {
   Sequelize,
   sequelize,
@@ -49,6 +68,7 @@ const db = {
   users: _User,
   games: _Game,
   teams: _Team,
+  invites: _Invite,
 };
 
 const sync = async (): Promise<void> => {
