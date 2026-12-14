@@ -93,6 +93,45 @@ const InvitesController = {
 
     return res.status(200).send(invite);
   },
+
+  async modifyById(req: express.Request, res: express.Response) {
+    const id = req.params.id;
+    const status = req.body?.status;
+    const allowedStatuses = ["pending", "accepted", "declined"];
+
+    //kontrollime ID ja staatuse korrektsust
+    if (
+      typeof id !== "string" ||
+      !isUuid(id) ||
+      !allowedStatuses.includes(status)
+    ) {
+      return res.status(400).send({
+        error: "Invalid parameters",
+      });
+    }
+
+    //otsime kutse
+    const invite = await db.invites.findByPk(id);
+
+    if (!invite) {
+      return res.status(404).send({
+        error: "Invite not found",
+      });
+    }
+
+    //ainult kutse saaja saab staatust muuta
+    if (invite.receiver_id !== res.locals.userId) {
+      return res.status(403).send({
+        error: "You are not the invite receiver",
+      });
+    }
+
+    //salvestame muudatuse andmebaasi
+    invite.status = status;
+    await invite.save();
+
+    return res.status(200).send(invite);
+  },
 };
 
 export default InvitesController;
