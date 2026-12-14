@@ -64,6 +64,13 @@ const InvitesController = {
 
     return res.status(201).send(result);
   },
+  
+  async getAll(req: express.Request, res: express.Response) {
+    // Kui kutseid pole, tagastab findAll tühja listi
+    const invites = await db.invites.findAll();
+
+    return res.status(200).send(invites);
+  },
 };
 
 export default InvitesController;

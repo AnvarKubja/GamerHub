@@ -6,5 +6,6 @@ import checkRequestBody from "../controllers/middleware/checkRequestBody.ts";
 const router = express.Router();
 
 router.post("/", jwtAuth, checkRequestBody, InvitesController.create);
+router.get("/", jwtAuth, InvitesController.getAll);
 
 export default router;
