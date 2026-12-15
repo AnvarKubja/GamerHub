@@ -19,7 +19,7 @@ export function useAuth() {
              })
          }finally {
              user.value = null
-             await router.push("/login")
+             await router.push("/")
          }
      }
     return {
