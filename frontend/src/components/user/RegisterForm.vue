@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch} from "vue";
 import {usersServices} from "@/services/usersServices"
-import type {RegisterUser} from "@/types/User";
+import type { RegisterUser } from "@/types/User"
 import router from "@/router"
 
 const props = defineProps<{

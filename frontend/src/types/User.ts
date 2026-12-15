@@ -1,17 +1,21 @@
-export interface User {
+export interface UserSummary {
   id: string;
   UserName: string;
   EmailAddress: string;
+  IsAdmin: boolean;
+}
+
+export interface User extends UserSummary {
   language: string;
   region: string;
   playTime: string;
   comm_style: string;
-  IsAdmin: boolean;
   avatarUrl: string | null;
   bio: string | null;
   createdAt: string;
   modifiedAt: string;
 }
+
 export interface RegisterUser {
   UserName: string;
   EmailAddress: string;
@@ -21,9 +25,4 @@ export interface RegisterUser {
   region: string;
   playTime: string;
   comm_style: string;
-}
-
-export interface LoginUser {
-  EmailAddress: string;
-  Password: string;
 }

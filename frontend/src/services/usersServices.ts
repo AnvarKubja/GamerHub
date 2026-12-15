@@ -1,14 +1,16 @@
-import { apiFetch } from "@api/client";
-import type { User, LoginUser, RegisterUser } from "@/types/User";
+import {apiFetch} from "@/api/client"
+import type {User, UserSummary, RegisterUser} from "@/types/User"
+
+const API_URL = import.meta.env.VITE_BACKEND_URL
 
 export const usersServices = {
-    getAll(): Promise<User[]> {
-        return apiFetch<User[]>("/users");
-    },
-    getyById(id: string): Promise<User> {
-        return apiFetch<User>(`/users/${id}`)
-    },
-    register(user:RegisterUser): Promise<void> {
+    // getAll(): Promise<UserSummary[]> {
+    //     return apiFetch<UserSummary[]>("/users")
+    // },
+    // getById(id: string): Promise<User> {
+    //     return apiFetch<User>(`/users/${id}`)
+    // },
+    register(user:RegisterUser): Promise<User> {
         return apiFetch<User>("/users", {
             method: "POST",
             headers: {
@@ -17,4 +19,4 @@ export const usersServices = {
             body:JSON.stringify(user)
         })
     }
-};
+}
