@@ -28,4 +28,5 @@ router.post("/:teamId/members", jwtAuth, async (req, res, next) => {
     next(error);
   }
 });
+router.get("/:teamId/members", jwtAuth, TeamMembersController.getAll);
 export default router;
