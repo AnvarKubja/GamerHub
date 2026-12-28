@@ -115,6 +115,43 @@ const TeamMembersController = {
 
     return res.status(200).send(teamMembers);
   },
+
+  async getById(req: express.Request, res: express.Response) {
+    const team_id = req.params.teamId;
+    const user_id = req.params.userId;
+
+    if (!res.locals.userId) {
+      return res.status(401).send({
+        error: "Unauthorized.",
+      });
+    }
+
+    if (
+      typeof team_id !== "string" ||
+      typeof user_id !== "string" ||
+      !isUUID(team_id) ||
+      !isUUID(user_id)
+    ) {
+      return res.status(400).send({
+        error: "Missing or invalid parameters.",
+      });
+    }
+
+    const teamMember = await db.teamMembers.findOne({
+      where: {
+        team_id,
+        user_id,
+      },
+    });
+
+    if (!teamMember) {
+      return res.status(404).send({
+        error: "Team member not found.",
+      });
+    }
+
+    return res.status(200).send(teamMember);
+  },
 };
 
 export default TeamMembersController;
