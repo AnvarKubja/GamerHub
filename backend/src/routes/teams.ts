@@ -30,4 +30,9 @@ router.post("/:teamId/members", jwtAuth, async (req, res, next) => {
 });
 router.get("/:teamId/members", jwtAuth, TeamMembersController.getAll);
 router.get("/:teamId/members/:userId", jwtAuth, TeamMembersController.getById);
+router.delete(
+  "/:teamId/members/:userId",
+  jwtAuth,
+  TeamMembersController.deleteById,
+);
 export default router;
