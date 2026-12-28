@@ -5,6 +5,7 @@ import InviteModel from "./models/Invite.ts";
 import UserModel, { User } from "./models/User.ts";
 import GameModel from "./models/Game.ts";
 import TeamMemberModel from "./models/TeamMember.ts";
+import NotificationModel from "./models/Notification.ts";
 
 const sequelize = new Sequelize(
   process.env.DB_NAME!,
@@ -33,6 +34,7 @@ const _Game = GameModel(sequelize);
 const _Team = TeamModel(sequelize);
 const _Invite = InviteModel(sequelize);
 const _TeamMember = TeamMemberModel(sequelize);
+const _Notification = NotificationModel(sequelize);
 
 //andmebaasi instants ja seostused
 
@@ -72,6 +74,7 @@ const db = {
   teams: _Team,
   invites: _Invite,
   teamMembers: _TeamMember,
+  notifications: _Notification,
 };
 
 const sync = async (): Promise<void> => {
